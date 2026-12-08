@@ -61,6 +61,18 @@ main {
     
 }
 
+.barraAcoes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 60%;
+    margin-top: 1rem;
+}
+
+.barraAcoes button {
+    margin: 0;
+}
+
 .passo1 p,
 .passo2 p,
 .passo3 p {
@@ -139,6 +151,215 @@ label {
     padding: 1rem;
 }
 
+.resultadoGeral {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+        "titulo titulo"
+        "hora desconto"
+        "bruto acrescimo"
+        "horas liquido"
+        "declaracao declaracao"
+        "assinatura assinatura"
+        "imprimir imprimir";
+    align-items: center;
+    gap: 0.6rem 2rem;
+}
+
+.resultadoGeral > h3 {
+    grid-area: titulo;
+}
+
+.resultadoGeral h3 {
+    width: 100%;
+    text-align: center;
+}
+
+.resultadoGeral .calculo {
+    justify-content: center;
+    width: 100%;
+    flex-wrap: wrap;
+    text-align: center;
+}
+
+.resultadoGeral .calculo[hidden] {
+    display: none;
+}
+
+#calculoValorHora {
+    grid-area: hora;
+}
+
+#calculoDescontos {
+    grid-area: desconto;
+}
+
+#calculoValorBruto {
+    grid-area: bruto;
+}
+
+#calculoAcrescimos {
+    grid-area: acrescimo;
+}
+
+#calculoTotalHoras {
+    grid-area: horas;
+}
+
+#calculoLiquido {
+    grid-area: liquido;
+}
+
+#calculoValorHora,
+#calculoValorBruto,
+#calculoTotalHoras {
+    justify-content: flex-start;
+    text-align: left;
+    padding: 0.4rem 1rem;
+}
+
+#calculoDescontos,
+#calculoAcrescimos,
+#calculoLiquido {
+    justify-content: center;
+    text-align: center;
+}
+
+#declaracaoRecebimento {
+    grid-area: declaracao;
+}
+
+#camposAssinatura {
+    grid-area: assinatura;
+}
+
+.resultadoGeral .ajusteComDetalhes {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    text-align: left;
+}
+
+.totalAjuste {
+    display: flex;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+#calculoDescontos .totalAjuste,
+#calculoAcrescimos .totalAjuste {
+    justify-content: center;
+}
+
+.totalAjuste > p:not(.passo) {
+    display: none;
+}
+
+.listaAjustes {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.2rem;
+    padding: 0;
+}
+
+#calculoDescontos .itemAjuste p,
+#calculoAcrescimos .itemAjuste p {
+    text-align: center;
+}
+
+#calculoDescontos .itemAjuste,
+#calculoAcrescimos .itemAjuste {
+    justify-content: center;
+}
+
+#resultadoGeral .valorLiquidoFinal {
+    color: #2e7d32;
+    font-weight: 700;
+}
+
+.botaoImprimir {
+    align-self: flex-end;
+    justify-self: end;
+    grid-area: imprimir;
+    margin: 0;
+}
+
+.ajusteControles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    width: 100%;
+}
+
+.controleAjuste {
+    border: 1px solid #d5d5d5;
+    padding: 1rem;
+}
+
+.controleAjuste h4 {
+    margin-bottom: 0.8rem;
+}
+
+.editorAjuste {
+    margin-top: 1rem;
+}
+
+.formAjuste {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.formAjuste label,
+.formAjuste input {
+    margin: 0;
+}
+
+.formAjuste input {
+    width: min(100%, 30rem);
+}
+
+.acoesAjuste {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+}
+
+.acoesAjuste button {
+    margin: 0.3rem;
+}
+
+.botaoAdicionar {
+    min-width: 3.6rem;
+    font-size: 2rem;
+}
+
+.itemAjuste {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0;
+}
+
+.itemAjuste p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.descontoTexto {
+    color: #c62828;
+}
+
+.acrescimoTexto {
+    color: #1565c0;
+}
+
 .dados {
     text-align: center;
 }
@@ -190,6 +411,110 @@ label {
 
 #formEditar button {
     margin-top: 1rem;
+}
+
+.formEmpresa {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    align-items: center;
+}
+
+.formEmpresa label,
+.formEmpresa input {
+    margin: 0;
+}
+
+.formEmpresa label {
+    text-align: left;
+}
+
+.formEmpresa input {
+    width: 100%;
+}
+
+.formEmpresa input[type="file"],
+.previewLogoEmpresa,
+.erroLogoEmpresa,
+#removerLogoEmpresa,
+.acoesEmpresa {
+    grid-column: 1 / -1;
+}
+
+.previewLogoEmpresa {
+    width: 12rem;
+    height: 9rem;
+    object-fit: contain;
+}
+
+.previewLogoEmpresa[hidden] {
+    display: none;
+}
+
+.erroLogoEmpresa {
+    color: #c62828;
+}
+
+.acoesEmpresa {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.acoesEmpresa button,
+#removerLogoEmpresa {
+    margin: 0.3rem;
+}
+
+.dadosEmpresa {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+}
+
+.dadosEmpresa[hidden],
+.logoEmpresaDados[hidden],
+.dadosEmpresa p[hidden] {
+    display: none;
+}
+
+.logoEmpresaDados {
+    width: 12rem;
+    height: 9rem;
+    object-fit: contain;
+}
+
+.somenteImpressao {
+    display: none;
+}
+
+.declaracaoRecebimento {
+    margin-top: 2rem;
+}
+
+.camposAssinatura {
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    margin-top: 4rem;
+}
+
+.camposAssinatura p {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 80%;
+}
+
+.camposAssinatura .dataAssinatura {
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.linhaAssinatura {
+    display: inline-block;
+    flex: 1;
+    border-bottom: 1px solid #333;
 }
 
 .botoesPasso1 {
@@ -250,6 +575,14 @@ button {
         font-size: 1.4rem;
     }
 
+    .barraAcoes {
+        width: 80%;
+    }
+
+    .barraAcoes button {
+        margin: 0.5rem;
+    }
+
     .passo3 {
         display: flex;
         flex-direction: column;
@@ -261,6 +594,51 @@ button {
             align-items: center;
             gap: 0.5rem;
         }
+    }
+
+    .ajusteControles {
+        grid-template-columns: 1fr;
+    }
+
+    .itemAjuste {
+        flex-direction: column;
+    }
+
+    .resultadoGeral {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "titulo"
+            "hora"
+            "desconto"
+            "bruto"
+            "acrescimo"
+            "horas"
+            "liquido"
+            "declaracao"
+            "assinatura"
+            "imprimir";
+    }
+
+    #calculoDescontos,
+    #calculoAcrescimos,
+    #calculoLiquido {
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    #calculoDescontos .totalAjuste,
+    #calculoAcrescimos .totalAjuste {
+        justify-content: flex-start;
+    }
+
+    #calculoDescontos .itemAjuste p,
+    #calculoAcrescimos .itemAjuste p {
+        text-align: left;
+    }
+
+    #calculoDescontos .itemAjuste,
+    #calculoAcrescimos .itemAjuste {
+        justify-content: flex-start;
     }
 
     .botoesPasso1 {
@@ -300,5 +678,132 @@ button {
 
     #formEditar {
         grid-template-columns: 1fr;
+    }
+
+    .formEmpresa {
+        grid-template-columns: 1fr;
+    }
+
+    .formEmpresa input[type="file"],
+    .previewLogoEmpresa,
+    .erroLogoEmpresa,
+    #removerLogoEmpresa,
+    .acoesEmpresa {
+        grid-column: auto;
+    }
+}
+
+@media print {
+    @page {
+        margin: 25mm 15mm 15mm;
+    }
+
+    html,
+    body {
+        background: #fff;
+        color: #111;
+        font-size: 10pt;
+    }
+
+    body > .cabecalho,
+    main > :not(#resultado) {
+        display: none !important;
+    }
+
+    main {
+        display: block;
+    }
+
+    #resultado {
+        display: flex;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+        gap: 8mm;
+    }
+
+    .tabelaResponsive {
+        overflow: visible;
+    }
+
+    .tabelaResponsive table {
+        width: 100%;
+        min-width: 0;
+        table-layout: auto;
+        font-size: 7pt;
+    }
+
+    .tabelaResponsive th,
+    .tabelaResponsive td {
+        padding: 1mm;
+    }
+
+    .tabelaResponsive th:last-child,
+    .tabelaResponsive td:last-child,
+    .acoesAjuste,
+    button {
+        display: none !important;
+    }
+
+    .resultadoGeral {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+            "titulo titulo"
+            "hora desconto"
+            "bruto acrescimo"
+            "horas liquido"
+            "declaracao declaracao"
+            "assinatura assinatura"
+            "imprimir imprimir";
+    }
+
+    .dadosEmpresa {
+        align-items: flex-start;
+        flex-direction: row;
+    }
+
+    .somenteImpressao:not([hidden]) {
+        display: block !important;
+    }
+
+    .somenteTela {
+        display: none !important;
+    }
+
+    #resultado > h3 {
+        width: 100%;
+        text-align: center;
+    }
+
+    .camposAssinatura.somenteImpressao:not([hidden]) {
+        display: flex !important;
+    }
+
+    .declaracaoRecebimento {
+        margin-top: 8mm;
+    }
+
+    .camposAssinatura {
+        margin-top: 20mm;
+    }
+
+    .listaAjustes,
+    .calculo {
+        break-inside: avoid;
+    }
+
+    .calculo {
+        padding: 2mm 0;
+    }
+
+    .descontoTexto {
+        color: #b71c1c;
+    }
+
+    .acrescimoTexto {
+        color: #0d47a1;
     }
 }

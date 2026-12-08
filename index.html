@@ -21,12 +21,13 @@
     </header>
 
     <main>
-        <div>
+        <div class="barraAcoes">
+            <button id="identificarEmpresa" type="button">Identificar empresa</button>
             <button id="resetarDados" type="button" class="resetar"> Resetar </button>
         </div>
-        <form id="name" class="name">
-            <label for="name"> Nome: </label>
-            <input type="text" name="name" id="name" placeholder="Digite o nome do colaborador"  required>
+        <form id="colaboradorForm" class="name">
+            <label for="nomeColaboradorInput"> Nome: </label>
+            <input type="text" name="name" id="nomeColaboradorInput" placeholder="Digite o nome do colaborador" required>
             <div class="botoesName">
                 <button id="enviarName" type="submit"> Enviar </button>
             </div>
@@ -48,14 +49,14 @@
             <input type="date" name="DataE" id="dataE" required>
             <label for="hEntrada"> Horas de Entrada: </label>
             <input type="time" name="hEntrada" id="hEntrada" required><br>
-            <label for="dataS"> Data Saída: </label>
-            <input type="date" name="DataS" id="dataS" required>
-            <label for="hSaida"> Horas de Saída: </label>
-            <input type="time" name="hSaida" id="hSaida" required> <br>
             <label for="hSaidaD"> Saída Descanso: </label>
             <input type="time" name="hSaidaD" id="hSaidaD" required>
             <label for="hVoltaD"> Volta Descanso: </label>
-            <input type="time" name="hVoltaD" id="hVoltaD" required>
+            <input type="time" name="hVoltaD" id="hVoltaD" required><br>
+            <label for="dataS"> Data Saída: </label>
+            <input type="date" name="DataS" id="dataS" required>
+            <label for="hSaida"> Horas de Saída: </label>
+            <input type="time" name="hSaida" id="hSaida" required><br>
             <button id="enviarDado" type="submit"> Enviar </button>
         </form>
 
@@ -95,22 +96,122 @@
 
         </div>
 
+        <div id="modalEditarAjuste" class="modal" role="dialog" aria-modal="true"
+            aria-labelledby="tituloModalAjuste">
+            <div class="conteudoModal">
+                <h2 id="tituloModalAjuste">Editar valor</h2>
+                <form id="formEditarAjuste" class="formAjuste">
+                    <label for="valorAjusteModal">Valor:</label>
+                    <input type="number" id="valorAjusteModal" min="0" step="0.01" required>
+                    <label for="observacaoAjusteModal">Observação (opcional):</label>
+                    <input type="text" id="observacaoAjusteModal">
+                    <div class="acoesAjuste">
+                        <button id="cancelarEdicaoAjuste" type="button">Cancelar</button>
+                        <button type="submit">Salvar alterações</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="modalIdentificarEmpresa" class="modal" role="dialog" aria-modal="true"
+            aria-labelledby="tituloModalEmpresa">
+            <div class="conteudoModal">
+                <h2 id="tituloModalEmpresa">Identificar empresa</h2>
+                <form id="formEmpresa" class="formEmpresa">
+                    <label for="empresaRazaoSocial">Razão Social:</label>
+                    <input type="text" id="empresaRazaoSocial">
+
+                    <label for="empresaCnpj">CNPJ:</label>
+                    <input type="text" id="empresaCnpj" inputmode="numeric" maxlength="18"
+                        placeholder="00.000.000/0000-00">
+
+                    <label for="empresaRua">Rua:</label>
+                    <input type="text" id="empresaRua">
+
+                    <label for="empresaNumero">Número:</label>
+                    <input type="text" id="empresaNumero">
+
+                    <label for="empresaComplemento">Complemento:</label>
+                    <input type="text" id="empresaComplemento">
+
+                    <label for="empresaCep">CEP:</label>
+                    <input type="text" id="empresaCep" inputmode="numeric" maxlength="9"
+                        placeholder="00000-000">
+
+                    <label for="empresaCidade">Cidade:</label>
+                    <input type="text" id="empresaCidade">
+
+                    <label for="empresaEstado">Estado:</label>
+                    <input type="text" id="empresaEstado">
+
+                    <label for="empresaLogo">Logo (opcional):</label>
+                    <input type="file" id="empresaLogo" accept="image/*">
+                    <img id="previewLogoEmpresa" class="previewLogoEmpresa" alt="Pré-visualização do logo" hidden>
+                    <p id="erroLogoEmpresa" class="erroLogoEmpresa" role="alert" hidden></p>
+                    <button id="removerLogoEmpresa" type="button">Remover logo</button>
+
+                    <div class="acoesEmpresa">
+                        <button id="cancelarEmpresa" type="button">Cancelar</button>
+                        <button id="salvarEmpresa" type="submit">Salvar dados</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <div class="passo3">
-            <P> <span class="passo">Passo 3:</span> Clique para somar todas as horas <span
+            <P> <span class="passo">Passo 3:</span> Informe valores a descontar ou acrescentar <span
                     class="opcional">(Opcional)</span></P>
-            <form id="formPasso3">
-                <label for="desconto">Digite se há um valor a descontar: </label>
-                <input type="number" name="desconto" id="desconto" step="0.01"><br>
-                <label for="somar">Digite se há um valor a acrescentar: </label>
-                <input type="number" name="somar" id="somar" step="0.01">
-                <button id="enviarSoma" type="submit"> SOMAR TODAS AS HORAS </button>
-            </form>
+            <div class="ajusteControles">
+                <section class="controleAjuste descontoTexto">
+                    <h4>A descontar</h4>
+                    <button id="adicionarDesconto" class="botaoAdicionar" type="button"
+                        aria-expanded="false" aria-controls="editorDesconto" aria-label="Adicionar desconto">+</button>
+                    <div id="editorDesconto" class="editorAjuste" hidden>
+                        <form id="formDesconto" class="formAjuste">
+                            <label for="valorDescontoInput">Valor:</label>
+                            <input type="number" id="valorDescontoInput" min="0" step="0.01" required>
+                            <label for="observacaoDesconto">Observação (opcional):</label>
+                            <input type="text" id="observacaoDesconto">
+                            <div class="acoesAjuste">
+                                <button type="submit">Enviar</button>
+                                <button id="cancelarDesconto" type="button">Cancelar</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+                <section class="controleAjuste acrescimoTexto">
+                    <h4>A acrescentar</h4>
+                    <button id="adicionarAcrescimo" class="botaoAdicionar" type="button"
+                        aria-expanded="false" aria-controls="editorAcrescimo" aria-label="Adicionar acréscimo">+</button>
+                    <div id="editorAcrescimo" class="editorAjuste" hidden>
+                        <form id="formAcrescimo" class="formAjuste">
+                            <label for="valorAcrescimoInput">Valor:</label>
+                            <input type="number" id="valorAcrescimoInput" min="0" step="0.01" required>
+                            <label for="observacaoAcrescimo">Observação (opcional):</label>
+                            <input type="text" id="observacaoAcrescimo">
+                            <div class="acoesAjuste">
+                                <button type="submit">Enviar</button>
+                                <button id="cancelarAcrescimo" type="button">Cancelar</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </div>
         </div>
 
         <div id="resultado" class="resultado">
-            <h3> Dados fornecidos</h3>
+            <h3><span class="somenteTela">Dados fornecidos</span><span class="somenteImpressao">Recibo</span></h3>
+            <div id="dadosEmpresa" class="dadosEmpresa" hidden>
+                <img id="logoEmpresaDados" class="logoEmpresaDados" alt="Logo da empresa" hidden>
+                <div>
+                    <h4>Dados da empresa</h4>
+                    <p id="linhaRazaoSocial"><strong>Razão Social:</strong> <span id="razaoSocialEmpresaDados"></span></p>
+                    <p id="linhaCnpjEmpresa"><strong>CNPJ:</strong> <span id="cnpjEmpresaDados"></span></p>
+                    <p id="linhaEnderecoEmpresa"><strong>Endereço:</strong> <span id="enderecoEmpresaDados"></span></p>
+                </div>
+            </div>
             <div>
-                <p>Nome do colaborador: <span id="nomeColaborador"></span></p>
+                <p><strong>Nome do colaborador:</strong> <span id="nomeColaborador"></span></p>
             </div>
             <div class="tabelaResponsive">
                 <table>
@@ -133,30 +234,47 @@
             </div>
             <div id="resultadoGeral" class="resultadoGeral">
                 <h3> Cálculo </h3>
-                <div class="calculo">
+                <div id="calculoValorHora" class="calculo">
                     <p class="passo"> Valor da Hora: </p>
                     <p id="valorHora"></p>
                 </div>
-                <div class="calculo">
-                    <p class="passo"> Total de Horas Trabalhadas: </p>
-                    <p id="totalHoraGeral"></p>
+                <div id="calculoDescontos" class="calculo ajusteComDetalhes descontoTexto" hidden>
+                    <div class="totalAjuste">
+                        <p class="passo">[-] Valor à Descontar:</p>
+                        <p id="valorDesconto"></p>
+                    </div>
+                    <div id="listaDescontos" class="listaAjustes"></div>
                 </div>
-                <div class="calculo">
+                <div id="calculoValorBruto" class="calculo">
                     <p class="passo"> Valor Bruto: </p>
                     <p id="valorBruto"></p>
                 </div>
-                <div class="calculo">
-                    <p class="passo">(-) Valor á Descontar: </p>
-                    <p id="valorDesconto"></p>
+                <div id="calculoAcrescimos" class="calculo ajusteComDetalhes acrescimoTexto" hidden>
+                    <div class="totalAjuste">
+                        <p class="passo">[+] Valor à Acrescentar:</p>
+                        <p id="valorSomar"></p>
+                    </div>
+                    <div id="listaAcrescimos" class="listaAjustes"></div>
                 </div>
-                <div class="calculo">
-                    <p class="passo">(+) Valor á Acrescentar: </p>
-                    <p id="valorSomar"></p>
+                <div id="calculoTotalHoras" class="calculo">
+                    <p class="passo"> Total de Horas Trabalhadas: </p>
+                    <p id="totalHoraGeral"></p>
                 </div>
-                <div class="calculo">
+                <div id="calculoLiquido" class="calculo valorLiquidoFinal">
                     <p class="passo">(=) Valor Líquido: </p>
                     <p id="valorLiquido"></p>
                 </div>
+                <p id="declaracaoRecebimento" class="declaracaoRecebimento somenteImpressao" hidden>
+                    Eu, <span id="nomeDeclaracao"></span>, declaro que recebi a quantia de
+                    <strong id="valorLiquidoDeclaracao"></strong> acima, pela empresa
+                    <span id="razaoSocialDeclaracao"></span>, inscrita no CNPJ
+                    <span id="cnpjDeclaracao"></span>.
+                </p>
+                <div id="camposAssinatura" class="camposAssinatura somenteImpressao" hidden>
+                    <p class="dataAssinatura">______________________, _______________________ de ____________</p>
+                    <p>Assinatura: <span class="linhaAssinatura"></span></p>
+                </div>
+                <button id="imprimirDados" class="botaoImprimir" type="button"> Imprimir </button>
             </div>
         </div>
     </main>

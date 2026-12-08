@@ -1,5 +1,159 @@
 // NAME
-const nameForm = document.getElementById('name');
+const nameForm = document.getElementById('colaboradorForm');
+const nomeColaboradorInput = document.getElementById('nomeColaboradorInput');
+const verNomeColaborador = document.getElementById('nomeColaborador');
+const imprimirDadosBtn = document.getElementById('imprimirDados');
+const identificarEmpresaBtn = document.getElementById('identificarEmpresa');
+const modalIdentificarEmpresa = document.getElementById('modalIdentificarEmpresa');
+const formEmpresa = document.getElementById('formEmpresa');
+const cancelarEmpresaBtn = document.getElementById('cancelarEmpresa');
+const salvarEmpresaBtn = document.getElementById('salvarEmpresa');
+const removerLogoEmpresaBtn = document.getElementById('removerLogoEmpresa');
+const empresaLogoInput = document.getElementById('empresaLogo');
+const previewLogoEmpresa = document.getElementById('previewLogoEmpresa');
+const erroLogoEmpresa = document.getElementById('erroLogoEmpresa');
+const dadosEmpresaContainer = document.getElementById('dadosEmpresa');
+const logoEmpresaDados = document.getElementById('logoEmpresaDados');
+const linhaRazaoSocial = document.getElementById('linhaRazaoSocial');
+const linhaCnpjEmpresa = document.getElementById('linhaCnpjEmpresa');
+const linhaEnderecoEmpresa = document.getElementById('linhaEnderecoEmpresa');
+const declaracaoRecebimento = document.getElementById('declaracaoRecebimento');
+const camposAssinatura = document.getElementById('camposAssinatura');
+const nomeDeclaracao = document.getElementById('nomeDeclaracao');
+const valorLiquidoDeclaracao = document.getElementById('valorLiquidoDeclaracao');
+const razaoSocialDeclaracao = document.getElementById('razaoSocialDeclaracao');
+const cnpjDeclaracao = document.getElementById('cnpjDeclaracao');
+const camposEmpresa = {
+    razaoSocial: document.getElementById('empresaRazaoSocial'),
+    cnpj: document.getElementById('empresaCnpj'),
+    rua: document.getElementById('empresaRua'),
+    numero: document.getElementById('empresaNumero'),
+    complemento: document.getElementById('empresaComplemento'),
+    cep: document.getElementById('empresaCep'),
+    cidade: document.getElementById('empresaCidade'),
+    estado: document.getElementById('empresaEstado'),
+};
+const linhasEmpresaDados = {
+    razaoSocial: document.getElementById('razaoSocialEmpresaDados'),
+    cnpj: document.getElementById('cnpjEmpresaDados'),
+    endereco: document.getElementById('enderecoEmpresaDados'),
+};
+
+let dadosEmpresa = {
+    razaoSocial: '',
+    cnpj: '',
+    rua: '',
+    numero: '',
+    complemento: '',
+    cep: '',
+    cidade: '',
+    estado: '',
+    logo: '',
+};
+let logoEmpresaEmEdicao = '';
+const TAMANHO_MAXIMO_LOGO = 1024 * 1024;
+
+imprimirDadosBtn.addEventListener('click', function () {
+    window.print();
+});
+
+camposEmpresa.cnpj.addEventListener('input', function () {
+    camposEmpresa.cnpj.value = formatarCnpj(camposEmpresa.cnpj.value);
+});
+
+camposEmpresa.cep.addEventListener('input', function () {
+    camposEmpresa.cep.value = formatarCep(camposEmpresa.cep.value);
+});
+
+identificarEmpresaBtn.addEventListener('click', abrirModalEmpresa);
+cancelarEmpresaBtn.addEventListener('click', fecharModalEmpresa);
+modalIdentificarEmpresa.addEventListener('click', function (evento) {
+    if (evento.target === modalIdentificarEmpresa) {
+        fecharModalEmpresa();
+    }
+});
+
+formEmpresa.addEventListener('submit', function (evento) {
+    evento.preventDefault();
+
+    Object.keys(camposEmpresa).forEach(function (campo) {
+        dadosEmpresa[campo] = camposEmpresa[campo].value.trim();
+    });
+    dadosEmpresa.cnpj = formatarCnpj(dadosEmpresa.cnpj);
+    dadosEmpresa.cep = formatarCep(dadosEmpresa.cep);
+    dadosEmpresa.logo = logoEmpresaEmEdicao;
+
+    mostrarDadosEmpresa();
+    atualizarDeclaracao();
+    salvarDadosLocalmente();
+    fecharModalEmpresa();
+});
+
+empresaLogoInput.addEventListener('change', function () {
+    const arquivo = empresaLogoInput.files[0];
+
+    if (!arquivo) {
+        return;
+    }
+
+    if (!arquivo.type.startsWith('image/')) {
+        erroLogoEmpresa.textContent = 'Selecione um arquivo de imagem válido.';
+        erroLogoEmpresa.hidden = false;
+        empresaLogoInput.value = '';
+        return;
+    }
+
+    if (arquivo.size > TAMANHO_MAXIMO_LOGO) {
+        erroLogoEmpresa.textContent = 'O logo deve ter no máximo 1 MB.';
+        erroLogoEmpresa.hidden = false;
+        empresaLogoInput.value = '';
+        return;
+    }
+
+    const leitorLogo = new FileReader();
+    salvarEmpresaBtn.disabled = true;
+    erroLogoEmpresa.hidden = true;
+    leitorLogo.onload = function () {
+        if (typeof leitorLogo.result === 'string') {
+            logoEmpresaEmEdicao = leitorLogo.result;
+            mostrarPreviewLogo(logoEmpresaEmEdicao);
+        } else {
+            erroLogoEmpresa.textContent = 'Não foi possível carregar o logo.';
+            erroLogoEmpresa.hidden = false;
+        }
+
+        salvarEmpresaBtn.disabled = false;
+    };
+    leitorLogo.onerror = function () {
+        erroLogoEmpresa.textContent = 'Não foi possível ler o arquivo do logo.';
+        erroLogoEmpresa.hidden = false;
+        salvarEmpresaBtn.disabled = false;
+    };
+    leitorLogo.readAsDataURL(arquivo);
+});
+
+removerLogoEmpresaBtn.addEventListener('click', function () {
+    logoEmpresaEmEdicao = '';
+    empresaLogoInput.value = '';
+    mostrarPreviewLogo('');
+    erroLogoEmpresa.hidden = true;
+});
+
+nameForm.addEventListener('submit', function (evento) {
+    evento.preventDefault();
+
+    const nome = nomeColaboradorInput.value.trim();
+
+    if (!nome) {
+        return;
+    }
+
+    nomeColaboradorInput.value = nome;
+    verNomeColaborador.textContent = nome;
+    nameForm.classList.add('concluido');
+    atualizarDeclaracao();
+    salvarDadosLocalmente();
+});
 
 
 // PASSO 1
@@ -51,9 +205,44 @@ const dados = document.getElementById('dados');
 const verSomaHoras = document.getElementById('totalHoraGeral');
 const verValorBruto = document.getElementById('valorBruto');
 const modalEditar = document.getElementById('modalEditar');
+const modalEditarAjuste = document.getElementById('modalEditarAjuste');
+const formEditarAjuste = document.getElementById('formEditarAjuste');
+const tituloModalAjuste = document.getElementById('tituloModalAjuste');
+const valorAjusteModal = document.getElementById('valorAjusteModal');
+const observacaoAjusteModal = document.getElementById('observacaoAjusteModal');
+const cancelarEdicaoAjuste = document.getElementById('cancelarEdicaoAjuste');
 const btnCancelarEdicao = document.getElementById('cancelarEdicao');
 const resetarDadosBtn = document.getElementById('resetarDados');
 const STORAGE_KEY = 'calculadoraTrabalhoDados';
+const camposAjuste = {
+    desconto: {
+        adicionar: document.getElementById('adicionarDesconto'),
+        editor: document.getElementById('editorDesconto'),
+        form: document.getElementById('formDesconto'),
+        valor: document.getElementById('valorDescontoInput'),
+        observacao: document.getElementById('observacaoDesconto'),
+        cancelar: document.getElementById('cancelarDesconto'),
+        lista: document.getElementById('listaDescontos'),
+    },
+    acrescimo: {
+        adicionar: document.getElementById('adicionarAcrescimo'),
+        editor: document.getElementById('editorAcrescimo'),
+        form: document.getElementById('formAcrescimo'),
+        valor: document.getElementById('valorAcrescimoInput'),
+        observacao: document.getElementById('observacaoAcrescimo'),
+        cancelar: document.getElementById('cancelarAcrescimo'),
+        lista: document.getElementById('listaAcrescimos'),
+    },
+};
+const ajustes = {
+    desconto: [],
+    acrescimo: [],
+};
+let tipoAjusteEditando = null;
+let indiceAjusteEditando = null;
+const verValorDesc = document.getElementById('valorDesconto');
+const verValorAcres = document.getElementById('valorSomar');
+const verValorLiqui = document.getElementById('valorLiquido');
 
 // armazenar o valor dentro da variavel
 let dtEntrada = 0;
@@ -170,10 +359,128 @@ function fecharModalEdicao() {
     formEditar.reset();
 }
 
+function formatarCnpj(valor) {
+    const digitos = valor.replace(/\D/g, '').slice(0, 14);
+
+    if (digitos.length <= 2) {
+        return digitos;
+    }
+    if (digitos.length <= 5) {
+        return digitos.slice(0, 2) + '.' + digitos.slice(2);
+    }
+    if (digitos.length <= 8) {
+        return digitos.slice(0, 2) + '.' + digitos.slice(2, 5) + '.' + digitos.slice(5);
+    }
+    if (digitos.length <= 12) {
+        return digitos.slice(0, 2) + '.' + digitos.slice(2, 5) + '.' +
+            digitos.slice(5, 8) + '/' + digitos.slice(8);
+    }
+
+    return digitos.slice(0, 2) + '.' + digitos.slice(2, 5) + '.' +
+        digitos.slice(5, 8) + '/' + digitos.slice(8, 12) + '-' + digitos.slice(12);
+}
+
+function formatarCep(valor) {
+    const digitos = valor.replace(/\D/g, '').slice(0, 8);
+
+    if (digitos.length <= 5) {
+        return digitos;
+    }
+
+    return digitos.slice(0, 5) + '-' + digitos.slice(5);
+}
+
+function abrirModalEmpresa() {
+    formEmpresa.reset();
+    Object.keys(camposEmpresa).forEach(function (campo) {
+        camposEmpresa[campo].value = dadosEmpresa[campo];
+    });
+
+    logoEmpresaEmEdicao = dadosEmpresa.logo;
+    mostrarPreviewLogo(logoEmpresaEmEdicao);
+    erroLogoEmpresa.hidden = true;
+    salvarEmpresaBtn.disabled = false;
+    modalIdentificarEmpresa.style.display = 'flex';
+}
+
+function fecharModalEmpresa() {
+    modalIdentificarEmpresa.style.display = 'none';
+    formEmpresa.reset();
+    logoEmpresaEmEdicao = dadosEmpresa.logo;
+    mostrarPreviewLogo(logoEmpresaEmEdicao);
+    erroLogoEmpresa.hidden = true;
+    salvarEmpresaBtn.disabled = false;
+}
+
+function mostrarPreviewLogo(logo) {
+    if (logo) {
+        previewLogoEmpresa.src = logo;
+        previewLogoEmpresa.hidden = false;
+    } else {
+        previewLogoEmpresa.removeAttribute('src');
+        previewLogoEmpresa.hidden = true;
+    }
+}
+
+function mostrarDadosEmpresa() {
+    const enderecoPartes = [];
+    const ruaNumero = [dadosEmpresa.rua, dadosEmpresa.numero].filter(Boolean).join(', ');
+    const cidadeEstado = [dadosEmpresa.cidade, dadosEmpresa.estado].filter(Boolean).join(' - ');
+
+    if (ruaNumero) {
+        enderecoPartes.push(ruaNumero);
+    }
+    if (dadosEmpresa.complemento) {
+        enderecoPartes.push(dadosEmpresa.complemento);
+    }
+    if (dadosEmpresa.cep) {
+        enderecoPartes.push('CEP: ' + dadosEmpresa.cep);
+    }
+    if (cidadeEstado) {
+        enderecoPartes.push(cidadeEstado);
+    }
+
+    const valores = {
+        razaoSocial: dadosEmpresa.razaoSocial,
+        cnpj: dadosEmpresa.cnpj,
+        endereco: enderecoPartes.join(' - '),
+    };
+
+    Object.keys(valores).forEach(function (campo) {
+        linhasEmpresaDados[campo].textContent = valores[campo];
+        linhasEmpresaDados[campo].parentElement.hidden = !valores[campo];
+    });
+
+    if (dadosEmpresa.logo) {
+        logoEmpresaDados.src = dadosEmpresa.logo;
+        logoEmpresaDados.hidden = false;
+    } else {
+        logoEmpresaDados.removeAttribute('src');
+        logoEmpresaDados.hidden = true;
+    }
+
+    dadosEmpresaContainer.hidden = !(
+        dadosEmpresa.logo || valores.razaoSocial || valores.cnpj || valores.endereco
+    );
+}
+
+function atualizarDeclaracao() {
+    nomeDeclaracao.textContent = verNomeColaborador.textContent || '________________________';
+    valorLiquidoDeclaracao.textContent = verValorLiqui.textContent || '________________';
+    razaoSocialDeclaracao.textContent = dadosEmpresa.razaoSocial || '________________________';
+    cnpjDeclaracao.textContent = dadosEmpresa.cnpj || '________________';
+    declaracaoRecebimento.hidden = false;
+    camposAssinatura.hidden = false;
+}
+
 function salvarDadosLocalmente() {
     const dadosParaSalvar = {
+        nomeColaborador: verNomeColaborador.textContent,
+        empresa: dadosEmpresa,
         valorHr,
         registros,
+        descontos: ajustes.desconto,
+        acrescimos: ajustes.acrescimo,
     };
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(dadosParaSalvar));
@@ -185,20 +492,47 @@ function limparDados() {
     valorBruto = 0;
     totalMinutosTrabalhados = 0;
     totalHorasDecimal = 0;
+    ajustes.desconto.length = 0;
+    ajustes.acrescimo.length = 0;
+    fecharModalEdicaoAjuste();
 
+    dadosEmpresa = {
+        razaoSocial: '',
+        cnpj: '',
+        rua: '',
+        numero: '',
+        complemento: '',
+        cep: '',
+        cidade: '',
+        estado: '',
+        logo: '',
+    };
+    formEmpresa.reset();
+    modalIdentificarEmpresa.style.display = 'none';
+    logoEmpresaEmEdicao = '';
+    mostrarPreviewLogo('');
+    erroLogoEmpresa.hidden = true;
+    salvarEmpresaBtn.disabled = false;
+    mostrarDadosEmpresa();
+
+    nameForm.reset();
+    nameForm.classList.remove('concluido');
+    verNomeColaborador.textContent = '';
     valorHora.value = '';
     valorHora.disabled = false;
     verValorHora.textContent = '';
     passo1.classList.remove('concluido');
 
+    Object.keys(camposAjuste).forEach(function (tipo) {
+        camposAjuste[tipo].form.reset();
+        camposAjuste[tipo].editor.hidden = true;
+        camposAjuste[tipo].adicionar.setAttribute('aria-expanded', 'false');
+    });
+    renderizarAjustes();
     dados.innerHTML = '';
     verSomaHoras.textContent = '0h0min';
     verValorBruto.textContent = 'R$0';
-    document.getElementById('desconto').value = '';
-    document.getElementById('somar').value = '';
-    document.getElementById('valorDesconto').textContent = 'R$0';
-    document.getElementById('valorSomar').textContent = 'R$0';
-    document.getElementById('valorLiquido').textContent = 'R$0';
+    calcularValorLiquido();
     localStorage.removeItem(STORAGE_KEY);
 }
 
@@ -211,6 +545,55 @@ function carregarDadosLocalmente() {
 
     try {
         const dados = JSON.parse(dadosSalvos);
+
+        if (typeof dados.nomeColaborador === 'string' && dados.nomeColaborador) {
+            nomeColaboradorInput.value = dados.nomeColaborador;
+            verNomeColaborador.textContent = dados.nomeColaborador;
+            nameForm.classList.add('concluido');
+        }
+
+        if (dados.empresa && typeof dados.empresa === 'object') {
+            const empresaSalva = dados.empresa;
+            dadosEmpresa = {
+                razaoSocial: typeof empresaSalva.razaoSocial === 'string' ? empresaSalva.razaoSocial : '',
+                cnpj: typeof empresaSalva.cnpj === 'string' ? formatarCnpj(empresaSalva.cnpj) : '',
+                rua: typeof empresaSalva.rua === 'string' ? empresaSalva.rua : '',
+                numero: typeof empresaSalva.numero === 'string' ? empresaSalva.numero : '',
+                complemento: typeof empresaSalva.complemento === 'string' ? empresaSalva.complemento : '',
+                cep: typeof empresaSalva.cep === 'string' ? formatarCep(empresaSalva.cep) : '',
+                cidade: typeof empresaSalva.cidade === 'string' ? empresaSalva.cidade : '',
+                estado: typeof empresaSalva.estado === 'string' ? empresaSalva.estado : '',
+                logo: typeof empresaSalva.logo === 'string' && empresaSalva.logo.startsWith('data:image/')
+                    ? empresaSalva.logo
+                    : '',
+            };
+        }
+
+        if (Array.isArray(dados.descontos)) {
+            ajustes.desconto = dados.descontos
+                .filter(function (ajuste) {
+                    return ajuste && Number.isFinite(Number(ajuste.valor)) && Number(ajuste.valor) >= 0;
+                })
+                .map(function (ajuste) {
+                    return {
+                        valor: Number(ajuste.valor),
+                        observacao: typeof ajuste.observacao === 'string' ? ajuste.observacao : '',
+                    };
+                });
+        }
+
+        if (Array.isArray(dados.acrescimos)) {
+            ajustes.acrescimo = dados.acrescimos
+                .filter(function (ajuste) {
+                    return ajuste && Number.isFinite(Number(ajuste.valor)) && Number(ajuste.valor) >= 0;
+                })
+                .map(function (ajuste) {
+                    return {
+                        valor: Number(ajuste.valor),
+                        observacao: typeof ajuste.observacao === 'string' ? ajuste.observacao : '',
+                    };
+                });
+        }
 
         if (dados.valorHr) {
             valorHr = Number(dados.valorHr);
@@ -234,6 +617,117 @@ function excluirRegistro(indice) {
     registros.splice(indice, 1);
     mostrarRegistros();
     calcularTotal();
+}
+
+function abrirModalEdicaoAjuste(tipo, indice) {
+    const ajuste = ajustes[tipo][indice];
+    tipoAjusteEditando = tipo;
+    indiceAjusteEditando = indice;
+    tituloModalAjuste.textContent = tipo === 'desconto' ? 'Editar desconto' : 'Editar acréscimo';
+    valorAjusteModal.value = ajuste.valor;
+    observacaoAjusteModal.value = ajuste.observacao;
+    modalEditarAjuste.style.display = 'flex';
+}
+
+function fecharModalEdicaoAjuste() {
+    tipoAjusteEditando = null;
+    indiceAjusteEditando = null;
+    modalEditarAjuste.style.display = 'none';
+    formEditarAjuste.reset();
+}
+
+function fecharFormularioAjuste(tipo) {
+    const campos = camposAjuste[tipo];
+    campos.form.reset();
+    campos.editor.hidden = true;
+    campos.adicionar.setAttribute('aria-expanded', 'false');
+}
+
+function renderizarAjustes() {
+    Object.keys(camposAjuste).forEach(function (tipo) {
+        const lista = camposAjuste[tipo].lista;
+        lista.innerHTML = '';
+        lista.parentElement.hidden = ajustes[tipo].length === 0;
+
+        ajustes[tipo].forEach(function (ajuste, indice) {
+            const item = document.createElement('div');
+            item.className = 'itemAjuste';
+
+            const detalhes = document.createElement('p');
+            const valor = document.createElement('strong');
+            const valorFormatado = Number(ajuste.valor).toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            });
+            valor.textContent = `R$ ${valorFormatado}`;
+            detalhes.appendChild(valor);
+
+            if (ajuste.observacao) {
+                const observacao = document.createElement('span');
+                observacao.textContent = ` observações: ${ajuste.observacao}`;
+                detalhes.appendChild(observacao);
+            }
+
+            const acoes = document.createElement('div');
+            acoes.className = 'acoesAjuste';
+
+            const botaoEditar = document.createElement('button');
+            botaoEditar.type = 'button';
+            botaoEditar.textContent = 'Editar';
+            botaoEditar.addEventListener('click', function () {
+                abrirModalEdicaoAjuste(tipo, indice);
+            });
+
+            const botaoExcluir = document.createElement('button');
+            botaoExcluir.type = 'button';
+            botaoExcluir.textContent = 'Excluir';
+            botaoExcluir.addEventListener('click', function () {
+                ajustes[tipo].splice(indice, 1);
+                renderizarAjustes();
+                calcularValorLiquido();
+                salvarDadosLocalmente();
+            });
+
+            acoes.append(botaoEditar, botaoExcluir);
+            item.append(detalhes, acoes);
+            lista.appendChild(item);
+        });
+    });
+}
+
+function configurarEditorAjuste(tipo) {
+    const campos = camposAjuste[tipo];
+
+    campos.adicionar.addEventListener('click', function () {
+        campos.form.reset();
+        campos.editor.hidden = false;
+        campos.adicionar.setAttribute('aria-expanded', 'true');
+    });
+
+    campos.cancelar.addEventListener('click', function () {
+        fecharFormularioAjuste(tipo);
+    });
+
+    campos.form.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+
+        const valor = Number(campos.valor.value);
+
+        if (campos.valor.value === '' || !Number.isFinite(valor) || valor < 0) {
+            return;
+        }
+
+        const ajuste = {
+            valor,
+            observacao: campos.observacao.value.trim(),
+        };
+        ajustes[tipo].push(ajuste);
+
+        fecharFormularioAjuste(tipo);
+        renderizarAjustes();
+        calcularValorLiquido();
+        salvarDadosLocalmente();
+    });
 }
 
 function editarRegistro(indice) {
@@ -375,40 +869,63 @@ passo2.addEventListener("submit", function (evento) {
     calcularValorLiquido();
 });
 
-carregarDadosLocalmente();
-
 // ---------------------------------------------------------------------------
 // PASSO 3
-
-const passo3 = document.getElementById('formPasso3');
-const VDesc = document.getElementById('desconto');
-const VAcres = document.getElementById('somar');
-const verValorDesc = document.getElementById('valorDesconto');
-const verValorAcres = document.getElementById('valorSomar');
-const verValorLiqui = document.getElementById('valorLiquido');
 
 let valorDesconto = 0.0;
 let valorAcrescimo = 0.0;
 let valorLiquido = 0.0;
 
 function calcularValorLiquido() {
-    valorDesconto = parseFloat(VDesc.value) || 0.0;
-    valorAcrescimo = parseFloat(VAcres.value) || 0.0;
+    valorDesconto = ajustes.desconto.reduce(function (total, ajuste) {
+        return total + Number(ajuste.valor);
+    }, 0);
+    valorAcrescimo = ajustes.acrescimo.reduce(function (total, ajuste) {
+        return total + Number(ajuste.valor);
+    }, 0);
 
     valorLiquido = (valorBruto - valorDesconto) + valorAcrescimo;
 
     verValorDesc.textContent = ("R$" + valorDesconto.toFixed(2));
     verValorAcres.textContent = ("R$" + valorAcrescimo.toFixed(2));
     verValorLiqui.textContent = ("R$" + valorLiquido.toFixed(2));
+    atualizarDeclaracao();
 }
 
-VDesc.addEventListener("input", calcularValorLiquido);
-VAcres.addEventListener("input", calcularValorLiquido);
-
-passo3.addEventListener("submit", function (evento) {
-    evento.preventDefault();
-    calcularValorLiquido();
+Object.keys(camposAjuste).forEach(function (tipo) {
+    configurarEditorAjuste(tipo);
 });
 
+formEditarAjuste.addEventListener('submit', function (evento) {
+    evento.preventDefault();
 
+    const valor = Number(valorAjusteModal.value);
+
+    if (tipoAjusteEditando === null || indiceAjusteEditando === null ||
+        valorAjusteModal.value === '' || !Number.isFinite(valor) || valor < 0) {
+        return;
+    }
+
+    ajustes[tipoAjusteEditando][indiceAjusteEditando] = {
+        valor,
+        observacao: observacaoAjusteModal.value.trim(),
+    };
+
+    fecharModalEdicaoAjuste();
+    renderizarAjustes();
+    calcularValorLiquido();
+    salvarDadosLocalmente();
+});
+
+cancelarEdicaoAjuste.addEventListener('click', fecharModalEdicaoAjuste);
+modalEditarAjuste.addEventListener('click', function (evento) {
+    if (evento.target === modalEditarAjuste) {
+        fecharModalEdicaoAjuste();
+    }
+});
+
+carregarDadosLocalmente();
+mostrarDadosEmpresa();
+renderizarAjustes();
+calcularValorLiquido();
 
