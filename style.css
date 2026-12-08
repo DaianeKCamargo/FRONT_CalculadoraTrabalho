@@ -576,6 +576,10 @@ button {
         font-size: 1.4rem;
     }
 
+    .name input {
+        width: 90%;
+    }
+
     .barraAcoes {
         width: 80%;
     }
