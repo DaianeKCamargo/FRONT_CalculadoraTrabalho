@@ -564,7 +564,8 @@ button {
     }
 
     .passo1,
-    .passo2 {
+    .passo2,
+    .name {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -609,36 +610,39 @@ button {
         grid-template-areas:
             "titulo"
             "hora"
-            "desconto"
             "bruto"
-            "acrescimo"
             "horas"
+            "desconto"
+            "acrescimo"
             "liquido"
             "declaracao"
             "assinatura"
             "imprimir";
     }
 
+    #calculoValorHora,
+    #calculoValorBruto,
+    #calculoTotalHoras,
     #calculoDescontos,
     #calculoAcrescimos,
     #calculoLiquido {
-        justify-content: flex-start;
-        text-align: left;
+        justify-content: center;
+        text-align: center;
     }
 
     #calculoDescontos .totalAjuste,
     #calculoAcrescimos .totalAjuste {
-        justify-content: flex-start;
+        justify-content: center;
     }
 
     #calculoDescontos .itemAjuste p,
     #calculoAcrescimos .itemAjuste p {
-        text-align: left;
+        text-align: center;
     }
 
     #calculoDescontos .itemAjuste,
     #calculoAcrescimos .itemAjuste {
-        justify-content: flex-start;
+        justify-content: center;
     }
 
     .botoesPasso1 {
