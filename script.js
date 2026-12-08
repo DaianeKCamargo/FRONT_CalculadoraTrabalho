@@ -1,3 +1,7 @@
+// NAME
+const nameForm = document.getElementById('name');
+
+
 // PASSO 1
 const passo1 = document.getElementById('passo1');
 const valorHora = document.getElementById('valor');

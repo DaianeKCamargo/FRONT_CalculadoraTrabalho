@@ -24,6 +24,13 @@
         <div>
             <button id="resetarDados" type="button" class="resetar"> Resetar </button>
         </div>
+        <form id="name" class="name">
+            <label for="name"> Nome: </label>
+            <input type="text" name="name" id="name" placeholder="Digite o nome do colaborador"  required>
+            <div class="botoesName">
+                <button id="enviarName" type="submit"> Enviar </button>
+            </div>
+        </form>
         <form id="passo1" class="passo1">
             <p> <span class="passo">Passo 1:</span> Informe o valor da hora trabalhada </p>
             <div>
@@ -102,6 +109,9 @@
 
         <div id="resultado" class="resultado">
             <h3> Dados fornecidos</h3>
+            <div>
+                <p>Nome do colaborador: <span id="nomeColaborador"></span></p>
+            </div>
             <div class="tabelaResponsive">
                 <table>
                     <thead>
